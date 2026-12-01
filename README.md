@@ -3,7 +3,7 @@
 ## Auteurs
 
 - BOURES Thomas
-- <NOM Prénom>
+- HÉRY Aurèle
 
 ## Prérequis
 
@@ -39,10 +39,11 @@ bash src/ingestion/download_bronze.sh
 
 # 3. Traitement : bronze -> silver (Parquet par année + rapport qualité dans silver/_qualite/)
 python -u src/processing/bronze_to_silver.py 2>&1 | grep -v WARN | tee ~/work/silver_run.log
-#    silver -> gold : _à compléter_
+#    silver -> gold (taux > 15 min par liaison 2018-19 / 2024-25, écart, cause dominante)
+python -u src/processing/silver_to_gold.py 2>&1 | grep -v WARN | tee ~/work/gold_run.log
 
-# 4. Vérification indépendante d'un résultat
-#    _à compléter_
+# 4. Vérification indépendante d'un résultat : recalcul avec DuckDB depuis le CSV bronze, comparaison avec gold
+python src/verification/verif_duckdb.py | tee ~/work/verif_duckdb.log
 ```
 
 Relance : chaque étape est idempotente (écrasement des sorties) et peut être relancée seule. En cas d'erreur
