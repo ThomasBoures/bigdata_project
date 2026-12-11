@@ -2,8 +2,12 @@
 
 ## 1. Lancer le service
 
-Portail Onyxia → *Mes services* → **vscode-pyspark**. Dans la configuration, mettre les limites `cpu: 4000m` et
-`memory: 4000Mi`, et activer le rôle Kubernetes **admin** si on veut lancer des Jobs (`kubectl auth can-i create jobs`).
+Portail Onyxia → *Catalogue de services* → **Vscode-pyspark**. Les ressources par défaut suffisent (limite
+`2000m` CPU / `2000Mi` RAM, c'est ce que les scripts Spark attendent). Activer le rôle Kubernetes **admin** seulement
+si on veut lancer des Jobs (`kubectl auth can-i create jobs`).
+
+Si le service reste bloqué en *Pending* et n'apparaît pas dans *Mes services* (install Helm en échec, quota CPU pris),
+il faut demander à l'admin un `helm uninstall <release> -n <namespace>`.
 
 ## 2. Cloner le dépôt (chaque membre, à chaque nouveau service)
 
