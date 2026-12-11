@@ -12,7 +12,8 @@ from zoneinfo import ZoneInfo
 import duckdb
 
 BUCKET = os.environ["BUCKET"]
-DATE_BRONZE = os.environ.get("INGEST_DATE", "2026-11-27")
+# sans INGEST_DATE on prend toutes les partitions et on garde la plus récente plus bas
+DATE_BRONZE = os.environ.get("INGEST_DATE", "*")
 BRONZE = os.environ.get("BRONZE_CSV", f"s3://{BUCKET}/project/bronze/regularite-mensuelle-tgv-aqst/"
                         f"ingest_date={DATE_BRONZE}/regularite-mensuelle-tgv-aqst.csv")
 GOLD = os.environ.get("GOLD_PATH", f"s3://{BUCKET}/project/gold/degradation_liaisons/*.parquet")
@@ -29,6 +30,12 @@ if BRONZE.startswith("s3://"):
                 [os.environ["AWS_ACCESS_KEY_ID"], os.environ["AWS_SECRET_ACCESS_KEY"],
                  os.environ.get("AWS_SESSION_TOKEN", ""), os.environ["AWS_S3_ENDPOINT"],
                  os.environ.get("AWS_DEFAULT_REGION", "us-east-1")])
+
+if "*" in BRONZE:
+    BRONZE = con.sql(f"SELECT max(file) FROM glob('{BRONZE}')").fetchall()[0][0]
+    if BRONZE is None:
+        raise SystemExit("Aucun csv bronze sur S3 : lancer d'abord bash src/ingestion/download_bronze.sh")
+print("Fichier bronze :", BRONZE)
 
 # lecture du csv brut (certains commentaires sont sur plusieurs lignes entre guillemets)
 con.sql(f"CREATE TABLE brut AS SELECT * FROM read_csv('{BRONZE}', delim=';', header=true, quote='\"', escape='\"')")
