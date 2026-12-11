@@ -1,4 +1,4 @@
-"""SparkSession configurée pour le S3 d'Onyxia (S3A + identifiants STS temporaires) et un catalogue Iceberg.
+"""SparkSession configurée pour le S3 d'Onyxia (S3A + identifiants STS temporaires).
 
 Usage :
     from spark_session import get_spark, s3_path
@@ -9,9 +9,6 @@ Usage :
 import os
 
 from pyspark.sql import SparkSession
-
-# Adapter aux versions affichées par `pyspark --version` (Spark 4.1 / Scala 2.13 dans le cours).
-ICEBERG_PACKAGE = "org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.11.0"
 
 BUCKET = os.environ.get("BUCKET") or os.environ["KUBERNETES_NAMESPACE"]
 S3_PREFIX = os.environ.get("S3_PREFIX", "project")
@@ -34,7 +31,7 @@ def container_cores(default: int = 2) -> int:
         return default
 
 
-def get_spark(app_name: str = "bigdata-project", iceberg: bool = True) -> SparkSession:
+def get_spark(app_name: str = "bigdata-project") -> SparkSession:
     cores = container_cores()
     builder = (
         SparkSession.builder.appName(app_name)
@@ -57,14 +54,6 @@ def get_spark(app_name: str = "bigdata-project", iceberg: bool = True) -> SparkS
         .config("spark.hadoop.fs.s3a.path.style.access", "true")
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
     )
-    if iceberg:
-        builder = (
-            builder.config("spark.jars.packages", ICEBERG_PACKAGE)
-            .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
-            .config("spark.sql.catalog.lake", "org.apache.iceberg.spark.SparkCatalog")
-            .config("spark.sql.catalog.lake.type", "hadoop")
-            .config("spark.sql.catalog.lake.warehouse", f"s3a://{BUCKET}/{S3_PREFIX}/warehouse")
-        )
     spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("ERROR")
     return spark
@@ -72,7 +61,7 @@ def get_spark(app_name: str = "bigdata-project", iceberg: bool = True) -> SparkS
 
 if __name__ == "__main__":
     # Test rapide : python src/processing/spark_session.py
-    spark = get_spark("smoke-test", iceberg=False)
+    spark = get_spark("smoke-test")
     print("Spark", spark.version, "| bucket", BUCKET)
     spark.range(5).show()
     spark.stop()

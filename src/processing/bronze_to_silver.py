@@ -196,7 +196,7 @@ def quality_report(spark, raw: DataFrame, silver: DataFrame) -> DataFrame:
 
 def main() -> None:
     t0 = time.perf_counter()
-    spark = get_spark("bronze-to-silver", iceberg=False)
+    spark = get_spark("bronze-to-silver")
     now = datetime.now(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M:%S %Z")
     conf = spark.sparkContext.getConf()
     print(f"[{now}] namespace={BUCKET} spark={spark.version} master={conf.get('spark.master')} "

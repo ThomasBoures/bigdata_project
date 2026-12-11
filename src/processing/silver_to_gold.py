@@ -56,7 +56,7 @@ def cause_principale(df, debut, fin, p):
 
 
 t0 = time.time()
-spark = get_spark("silver-to-gold", iceberg=False)
+spark = get_spark("silver-to-gold")
 date = datetime.now(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M:%S")
 print(f"[{date}] namespace={BUCKET} spark={spark.version} master={spark.sparkContext.master}")
 

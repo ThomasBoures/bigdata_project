@@ -70,7 +70,7 @@ def calcul_spark(spark, dossier):
     return time.time() - t, [tuple(r) for r in res]
 
 
-spark = get_spark("test-x100", iceberg=False)
+spark = get_spark("test-x100")
 resultats = {}
 for dossier in ["data/x1", "data/x100"]:
     duree_d, res_d = calcul_duckdb(dossier)
